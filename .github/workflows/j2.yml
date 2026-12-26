@@ -27,7 +27,7 @@ jobs:
 
       - run: pip install requests cryptography
 
-      - run: python core/j0.py --dir jara --proxy
+      - run: python core/j0.py --dir jara --proxy 2>&1
         continue-on-error: true
 
       - run: |
