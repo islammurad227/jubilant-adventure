@@ -54,7 +54,6 @@ jobs:
         env:
           INPUT_FILE: all.txt
           OUTPUT_FILE: all.enc
-          SECRET_KEY: ${{ secrets.XOR_SECRET_KEY }}
         run: python3 encode.py
 
       - name: Verify Encoded Output
