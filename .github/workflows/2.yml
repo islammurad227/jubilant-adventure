@@ -17,13 +17,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Main Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
-      - uses: actions/checkout@v4
+      - name: Checkout Private Repository
+        uses: actions/checkout@v4
         with:
           repository: ${{ secrets.PRIVATE_REPO }}
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: core
+          fetch-depth: 1
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -32,33 +37,48 @@ jobs:
           extensions: curl, openssl
           coverage: none
 
-      - name: Run PHP silently
-        run: php -q -d display_errors=0 core/sx.php >/dev/null 2>&1
+      - name: Run PHP
+        working-directory: core
+        run: |
+          php -d display_errors=0 sx.php
 
-      - name: Verify output
+      - name: Verify PHP Output
         run: |
           if [ ! -s core/all.txt ]; then
             echo "ERROR: core/all.txt not found or empty"
             exit 1
           fi
 
-      - name: Execute secret encode code
-        env:
-          ENCODE_CODE: ${{ secrets.ENCODE_CODE }}
+      - name: Encode Data
         working-directory: core
-        run: |
-          python3 -c 'import os; code=os.environ.get("ENCODE_CODE",""); exec(compile(code,"<secret>","exec"))'
+        env:
+          INPUT_FILE: all.txt
+          OUTPUT_FILE: all.enc
+          SECRET_KEY: ${{ secrets.XOR_SECRET_KEY }}
+        run: python3 encode.py
 
-      - name: Verify encoded output
+      - name: Verify Encoded Output
         run: |
           if [ ! -s core/all.enc ]; then
             echo "ERROR: core/all.enc not found or empty"
             exit 1
           fi
 
-      - name: Commit and push
+      - name: Copy Output
+        run: |
+          cp core/all.enc all.enc
+
+      - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add core/all.enc
-          git diff --cached --quiet || (git commit -m "update" && git push)
+
+          git add all.enc
+          if git diff --cached --quiet; then
+            echo "No changes to push"
+            exit 0
+          fi
+
+          git commit -m "Update encoded data"
+          git pull --rebase --autostash origin HEAD
+          git push origin HEAD
