@@ -35,8 +35,8 @@ jobs:
 
       - name: Commit and push
         env:
-          TOKEN: ${{ secrets.PATA-TOKEN }}
-          TARGET_REPO: ${{ secrets.PATA-REPO }}
+          TOKEN: ${{ secrets.PATA_TOKEN }}
+          TARGET_REPO: ${{ secrets.PATA_REPO }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
