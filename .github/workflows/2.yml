@@ -28,7 +28,7 @@ jobs:
 
       - name: Run PHP silently
         run: |
-          php -q -d display_errors=0 new27.php >/dev/null 2>&1
+          php -q -d display_errors=0 sx.php >/dev/null 2>&1
 
       - name: Verify output
         run: |
