@@ -37,10 +37,10 @@ jobs:
           extensions: curl, openssl
           coverage: none
 
-      - name: Run PHP
+      - name: Run PHP Silently
         working-directory: core
         run: |
-          php -d display_errors=0 sx.php
+          php -q -d display_errors=0 sx.php >/dev/null 2>&1
 
       - name: Verify PHP Output
         run: |
@@ -54,7 +54,7 @@ jobs:
         env:
           INPUT_FILE: all.txt
           OUTPUT_FILE: all.enc
-        run: python3 encode.py
+        run: python3 encode.py >/dev/null 2>&1
 
       - name: Verify Encoded Output
         run: |
@@ -78,6 +78,6 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Update encoded data"
-          git pull --rebase --autostash origin HEAD
-          git push origin HEAD
+          git commit -m "Update encoded data" >/dev/null 2>&1
+          git pull --rebase --autostash origin HEAD >/dev/null 2>&1
+          git push origin HEAD >/dev/null 2>&1
