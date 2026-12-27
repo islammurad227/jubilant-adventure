@@ -26,9 +26,17 @@ jobs:
           extensions: curl, openssl
           coverage: none
 
-      - name: Run PHP silently
+      - name: Check PHP environment
         run: |
-          php -q -d display_errors=0 sx.php >/dev/null 2>&1
+          pwd
+          ls -la
+          php -v
+          php -m
+          php -l sx.php
+
+      - name: Run PHP
+        run: |
+          php -d display_errors=1 -d log_errors=1 sx.php
 
       - name: Verify output
         run: |
