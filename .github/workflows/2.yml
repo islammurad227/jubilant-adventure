@@ -27,14 +27,30 @@ jobs:
           coverage: none
 
       - name: Run PHP silently
-        run: php -q -d display_errors=0 -d log_errors=0 sx.php >/dev/null 2>&1
-        continue-on-error: true
+        run: |
+          php -q -d display_errors=0 new27.php >/dev/null 2>&1
+
+      - name: Verify output
+        run: |
+          if [ ! -s all.txt ]; then
+            echo "ERROR: all.txt not found or empty"
+            exit 1
+          fi
+          echo "all.txt found successfully"
 
       - name: Execute secret encode code
         env:
           ENCODE_CODE: ${{ secrets.ENCODE_CODE }}
         run: |
-          python3 -c 'import os; exec(compile(os.environ["ENCODE_CODE"], "<secret>", "exec"))'
+          python3 -c 'import os; code=os.environ.get("ENCODE_CODE",""); exec(compile(code,"<secret>","exec"))'
+
+      - name: Verify encoded output
+        run: |
+          if [ ! -s all.enc ]; then
+            echo "ERROR: all.enc not found or empty"
+            exit 1
+          fi
+          echo "Encoding successful"
 
       - name: Commit and push
         run: |
