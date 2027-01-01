@@ -3,7 +3,7 @@ name: Sync
 
 on:
   schedule:
-    - cron: "0 */1 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -30,20 +30,33 @@ jobs:
         run: pip install -q requests cryptography
 
       - name: Run script silently
-        run: python -s -B core/j0.py --dir jara --proxy >/dev/null 2>&1
-        continue-on-error: true
+        run: |
+          python -s -B core/j0.py --dir jara --proxy >/dev/null 2>&1 || true
 
       - name: Commit and push
         env:
           TOKEN: ${{ secrets.PATA_TOKEN }}
           TARGET_REPO: ${{ secrets.PATA_REPO }}
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add jara/*.txt
+          if [ ! -d jara ]; then
+            echo "jara directory not found"
+            exit 1
+          fi
 
-          git diff --cached --quiet || (
-            git commit -m "update" &&
-            git push "https://x-access-token:${TOKEN}@github.com/${TARGET_REPO}.git" HEAD:main
-          )
+          git add -f jara/*.txt
+
+          if git diff --cached --quiet; then
+            echo "No changes to push"
+            exit 0
+          fi
+
+          git commit -m "update"
+
+          git push \
+            "https://x-access-token:${TOKEN}@github.com/${TARGET_REPO}.git" \
+            HEAD:main
