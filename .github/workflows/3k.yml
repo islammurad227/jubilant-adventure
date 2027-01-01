@@ -40,19 +40,19 @@ jobs:
       - name: Run PHP Silently
         working-directory: core
         run: |
-          php -q -d display_errors=0 sf.php >/dev/null 2>&1
+          php -q -d display_errors=0 crf.php >/dev/null 2>&1
 
       - name: Verify PHP Output
         run: |
-          if [ ! -s core/all.txt ]; then
-            echo "ERROR: core/all.txt not found or empty"
+          if [ ! -s core/output.json ]; then
+            echo "ERROR: core/output.json not found or empty"
             exit 1
           fi
 
       - name: Encode Data
         working-directory: core
         env:
-          INPUT_FILE: all.txt
+          INPUT_FILE: output.json
           OUTPUT_FILE: all-3f.enc
         run: python3 encode.py >/dev/null 2>&1
 
